@@ -1,0 +1,5 @@
+# Application dependencies. The UI was built and tested with streamlit 1.68.
+dnotifier>=1.0.18
+streamlit>=1.68,<2
+pandas>=2.0
+python-dotenv>=1.0.0

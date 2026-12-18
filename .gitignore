@@ -1,0 +1,84 @@
+# ---------------------------------------------------------------
+# Secrets: never commit
+# ---------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.toml
+.streamlit/secrets.toml
+
+# ---------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+*.egg
+.eggs/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# ---------------------------------------------------------------
+# Test, lint and browser-automation artifacts
+# ---------------------------------------------------------------
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+.mypy_cache/
+.ruff_cache/
+.playwright/
+.playwright-mcp/
+playwright-report/
+test-results/
+blob-report/
+ms-playwright/
+*.trace.zip
+
+# ---------------------------------------------------------------
+# Logs and temporary files
+# ---------------------------------------------------------------
+*.log
+*.tmp
+*.bak
+*~
+
+# ---------------------------------------------------------------
+# OS-generated files
+# ---------------------------------------------------------------
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ---------------------------------------------------------------
+# Editors and assistants (local configuration)
+# ---------------------------------------------------------------
+.vscode/
+.idea/
+.kiro/
+*.swp
+*.swo
+
+# ---------------------------------------------------------------
+# Uploaded audio (may contain personal data)
+# ---------------------------------------------------------------
+uploads/
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+*.webm
