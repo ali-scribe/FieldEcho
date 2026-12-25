@@ -1,7 +1,8 @@
 /* FieldEcho visual system
    Type: IBM Plex Sans (UI) + IBM Plex Mono (quotes, IDs, answers). Sizes 13 / 14 / 16 / 24 / 32.
    Shape: containers 10px, controls 8px, tags 6px. Surfaces: white on grey, 1px hairline.
-   Colour: ink neutral + three status hues (amber = mismatch, violet = review, green = match). Red only for errors. */
+   Evidence Desk colours: blue selection, green match, amber mismatch, violet needs review.
+   Verification is neutral. Red is reserved for genuine errors. */
 
 @font-face { font-family: "IBM Plex Sans"; font-weight: 400; src: url("/app/static/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "IBM Plex Sans"; font-weight: 500; src: url("/app/static/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); font-display: swap; }
@@ -11,21 +12,36 @@
 
 :root {
   --ink: #14181F;
-  --ink-2: #4F5866;
+  --ink-2: #5F6875;
+  --muted: #5F6875;
+  --primary: #315EAA;
+  --primary-hover: #274F91;
+  --primary-active: #203F73;
+  --primary-soft: #EDF3FC;
+  --primary-line: #BED0EC;
   --line: #DCE0E6;
   --bg: #F3F4F6;
   --surface: #FFFFFF;
-  --surface-2: #F7F8FA;
-  --ok: #0F6B3D;
-  --ok-bg: #E2F3E9;
-  --ok-line: #BFE3CD;
-  --ok-solid: #1E8A55;
-  --warn: #9F4707;
-  --rev: #5B3FB0;
-  --rev-bg: #ECE8FA;
-  --rev-line: #D3C9F3;
-  --err: #B42318;
-  --err-bg: #FEE4E2;
+  --surface-2: #F8F9FA;
+  --surface-hover: #F1F4F8;
+  --border-strong: #C7CDD6;
+  --border-selected: #8FAADB;
+  --ok: #17633C;
+  --ok-bg: #E7F3EC;
+  --ok-line: #B9D9C7;
+  --ok-solid: #17633C;
+  --warn: #8A5A12;
+  --warn-bg: #FBF1DD;
+  --warn-line: #E3C993;
+  --rev: #5F4AA5;
+  --rev-bg: #EEEAF8;
+  --rev-line: #CEC4E8;
+  --err: #A8322A;
+  --err-bg: #FBEAE8;
+  --err-line: #E8BDB8;
+  --verification-text: #343B46;
+  --verification-bg: #EEF1F4;
+  --verification-line: #CED4DC;
   --r-box: 10px;
   --r-ctl: 8px;
   --r-tag: 6px;
@@ -84,14 +100,14 @@ header[data-testid="stHeader"] { background: transparent; height: 48px; }
 
 /* ---------- Typography ---------- */
 [data-testid="stMarkdownContainer"] h1.fe-h1 { text-wrap: balance; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 4px; padding: 0; color: var(--ink); }
-[data-testid="stMarkdownContainer"] p.fe-lede { font-size: 14px; line-height: 22px; color: var(--ink-2); max-width: 70ch; margin: 0 0 24px; }
+[data-testid="stMarkdownContainer"] p.fe-lede { font-size: 14px; line-height: 22px; color: var(--muted); max-width: 70ch; margin: 0 0 24px; }
 [data-testid="stMarkdownContainer"] h2.fe-h2 { text-wrap: balance; font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: 0; margin: 0 0 12px; padding: 0; color: var(--ink); }
-[data-testid="stMarkdownContainer"] h3.fe-h3 { font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: 0; color: var(--ink-2); margin: 0 0 8px; padding: 0; text-wrap: balance; }
+[data-testid="stMarkdownContainer"] h3.fe-h3 { font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: 0; color: var(--muted); margin: 0 0 8px; padding: 0; text-wrap: balance; }
 .st-key-detail { gap: 24px; }
 [class*="st-key-sec_"] { gap: 8px; }
 [class*="st-key-sec_"] [data-testid="stMarkdownContainer"] h3.fe-h3 { margin: 0; }
-.fe-label { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--ink-2); }
-.fe-muted { font-size: 13px; line-height: 20px; color: var(--ink-2); }
+.fe-label { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--muted); }
+.fe-muted { font-size: 13px; line-height: 20px; color: var(--muted); }
 .fe-mono { font-family: var(--mono); }
 
 /* ---------- Panels (keyed containers) ---------- */
@@ -108,14 +124,18 @@ header[data-testid="stHeader"] { background: transparent; height: 48px; }
   border-radius: var(--r-ctl); min-height: 40px; font-weight: 500; font-size: 14px; padding: 0 16px;
 }
 [data-testid="stBaseButton-secondary"] { background: var(--surface); border: 1px solid #C5CBD3; color: var(--ink); }
-[data-testid="stBaseButton-secondary"]:hover { border-color: var(--ink); background: var(--surface-2); color: var(--ink); }
-[data-testid="stBaseButton-primary"] { background: var(--ink); border: 1px solid var(--ink); color: #FFFFFF; }
-[data-testid="stBaseButton-primary"]:hover { background: #2A3240; border-color: #2A3240; color: #FFFFFF; }
+[data-testid="stBaseButton-secondary"]:hover { border-color: var(--primary); background: var(--surface-hover); color: var(--ink); }
+[data-testid="stBaseButton-primary"] { background: var(--primary); border: 1px solid var(--primary); color: #FFFFFF; }
+[data-testid="stBaseButton-primary"]:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #FFFFFF; }
+[data-testid="stBaseButton-primary"]:active { background: var(--primary-active); border-color: var(--primary-active); }
 [data-testid="stBaseButton-primary"]:disabled, [data-testid="stBaseButton-secondary"]:disabled { opacity: 0.45; }
 .st-key-run button { min-height: 48px; font-size: 16px; font-weight: 600; }
-button:focus-visible, a:focus-visible, #stMain:focus-visible, .stToast:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, #stMain:focus-visible, .stToast:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 [data-testid="stSidebar"] button:focus-visible, [data-testid="stSidebar"] a:focus-visible { outline-color: #FFFFFF; }
 .stButton button, button[aria-checked] { min-width: 44px; }
+[data-testid="stTextInput"] input::placeholder,
+[data-testid="stTextArea"] textarea::placeholder,
+[data-testid="stNumberInput"] input::placeholder { color: var(--muted); opacity: 1; }
 
 /* ---------- Uploader ---------- */
 [data-testid="stFileUploader"] section {
@@ -126,31 +146,31 @@ button:focus-visible, a:focus-visible, #stMain:focus-visible, .stToast:focus-vis
   content: "Drop the interview recording here"; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ink);
 }
 [data-testid="stFileUploader"] section:hover { background: #E8EBF1; }
-[data-testid="stFileUploader"] section::after { content: "MP3, WAV, M4A, OGG, FLAC or WEBM, up to 200 MB"; font-size: 13px; line-height: 20px; color: var(--ink-2); }
+[data-testid="stFileUploader"] section::after { content: "MP3, WAV, M4A, OGG, FLAC or WEBM, up to 200 MB"; font-size: 13px; line-height: 20px; color: var(--muted); }
 [data-testid="stFileUploaderDropzoneInstructions"] { display: none; }
-[data-testid="stFileUploaderDropzoneInstructions"] span { font-size: 13px; font-weight: 400; color: var(--ink-2); white-space: normal; overflow: visible; text-overflow: clip; text-align: center; }
+[data-testid="stFileUploaderDropzoneInstructions"] span { font-size: 13px; font-weight: 400; color: var(--muted); white-space: normal; overflow: visible; text-overflow: clip; text-align: center; }
 
 /* ---------- File card ---------- */
 .fe-file { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: baseline; }
 .fe-file-name { font-family: var(--mono); font-size: 14px; font-weight: 500; word-break: break-all; }
-.fe-file-meta { font-size: 13px; color: var(--ink-2); }
+.fe-file-meta { font-size: 13px; color: var(--muted); }
 
 /* ---------- Tags ---------- */
 .fe-tag { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--r-tag);
   font-size: 13px; font-weight: 600; white-space: nowrap; line-height: 1; }
 .fe-tag--match { color: var(--ok); background: var(--ok-bg); border: 1px solid var(--ok-line); }
-.fe-tag--mismatch { color: #FFFFFF; background: var(--warn); border: 1px solid var(--warn); }
+.fe-tag--mismatch { color: var(--warn); background: var(--warn-bg); border: 1px solid var(--warn-line); }
 .fe-tag--review { color: var(--rev); background: var(--rev-bg); border: 1px solid var(--rev-line); }
-.fe-tag--plain { color: var(--ink); background: var(--surface); border: 1px solid #C5CBD3; font-weight: 500; }
+.fe-tag--plain { color: var(--verification-text); background: var(--verification-bg); border: 1px solid var(--verification-line); font-weight: 500; }
 
 /* ---------- Tables (HTML) ---------- */
 [data-testid="stMarkdownContainer"] table.fe-table { width: 100%; border: 0; border-collapse: collapse; font-size: 14px; }
-[data-testid="stMarkdownContainer"] table.fe-table th { text-align: left; font-size: 13px; font-weight: 500; color: var(--ink-2); padding: 8px 16px 8px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; }
+[data-testid="stMarkdownContainer"] table.fe-table th { text-align: left; font-size: 13px; font-weight: 500; color: var(--muted); padding: 8px 16px 8px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; }
 [data-testid="stMarkdownContainer"] table.fe-table td { padding: 12px 16px 12px 0; border: 0; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 22px; background: transparent; }
 [data-testid="stMarkdownContainer"] table.fe-table tr:last-child td { border-bottom: 0; }
 [data-testid="stMarkdownContainer"] table.fe-table .fe-mono { font-size: 13px; }
 .fe-state { font-weight: 600; }
-.fe-state.is-idle { color: var(--ink-2); font-weight: 500; }
+.fe-state.is-idle { color: var(--muted); font-weight: 500; }
 .fe-state.is-error { color: var(--err); }
 
 /* ---------- Run panel ---------- */
@@ -159,14 +179,14 @@ button:focus-visible, a:focus-visible, #stMain:focus-visible, .stToast:focus-vis
 [data-testid="stSidebar"] .st-key-connect, [data-testid="stSidebar"] .st-key-reconnect { width: 100%; }
 .fe-ready-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .fe-ready-row:last-child { border-bottom: 0; }
-.fe-ready-row span:first-child { color: var(--ink-2); }
+.fe-ready-row span:first-child { color: var(--muted); }
 .fe-ready-row span:last-child { font-weight: 500; text-align: right; word-break: break-word; }
-.fe-ready-row .is-missing { color: var(--ink-2); font-weight: 400; }
+.fe-ready-row .is-missing { color: var(--muted); font-weight: 400; }
 
 /* ---------- Overview ---------- */
 .fe-ov { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
 .fe-ov-main { display: flex; align-items: flex-end; gap: 48px; flex-wrap: wrap; }
-.fe-ov-cap { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--ink-2); display: block; }
+.fe-ov-cap { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--muted); display: block; }
 .fe-ov-num { font-size: 48px; line-height: 52px; font-weight: 600; letter-spacing: -0.02em; display: block; font-variant-numeric: tabular-nums; }
 .fe-ov-n { font-size: 24px; line-height: 32px; font-weight: 600; display: block; font-variant-numeric: tabular-nums; }
 .fe-ov-pair { display: flex; gap: 32px; }
@@ -182,8 +202,8 @@ button:focus-visible, a:focus-visible, #stMain:focus-visible, .stToast:focus-vis
 
 /* ---------- Findings table ---------- */
 .fe-group { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
-.fe-group-count { font-size: 13px; font-weight: 500; color: var(--ink-2); }
-.fe-thead { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.fe-group-count { font-size: 13px; font-weight: 500; color: var(--muted); }
+.fe-thead { font-size: 13px; font-weight: 500; color: var(--muted); }
 [class*="st-key-frow_"] { padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
 [class*="st-key-frow_sel_"] { background: #E8EBF1; }
 [class*="st-key-frow_"] [data-testid="stBaseButton-secondary"], [class*="st-key-frow_"] [data-testid="stBaseButton-primary"] { min-height: 32px; padding: 0 12px; font-size: 13px; width: 100%; }
@@ -198,11 +218,11 @@ button[aria-checked="true"] { background: var(--ink) !important; border-color: v
 button[aria-checked="true"] p { color: #FFFFFF !important; }
 button[aria-checked="false"]:hover { border-color: var(--ink); background: var(--surface-2); }
 .fe-fid { font-family: var(--mono); font-size: 14px; font-weight: 500; }
-.fe-fq { font-size: 13px; line-height: 20px; color: var(--ink-2); }
+.fe-fq { font-size: 13px; line-height: 20px; color: var(--muted); }
 .fe-fdec { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--ink); }
 .fe-val { font-family: var(--mono); font-size: 14px; font-weight: 500; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .fe-ledger-val.is-long { font-size: 16px; line-height: 24px; }
-.fe-val.is-none { font-family: var(--sans); font-weight: 400; color: var(--ink-2); }
+.fe-val.is-none { font-family: var(--sans); font-weight: 400; color: var(--muted); }
 .fe-op { font-family: var(--mono); font-size: 24px; font-weight: 500; text-align: center; }
 
 /* ---------- Detail ---------- */
@@ -210,7 +230,7 @@ button[aria-checked="false"]:hover { border-color: var(--ink); background: var(-
 [data-testid="stMarkdownContainer"] h2.fe-dtitle { font-family: var(--mono); font-size: 18px; font-weight: 500; line-height: 26px; letter-spacing: 0; margin: 0; padding: 0; color: var(--ink); }
 .fe-ledger { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; padding: 16px; background: var(--surface-2); border-radius: var(--r-ctl); }
 .fe-ledger-val { font-family: var(--mono); font-size: 24px; line-height: 32px; font-weight: 500; word-break: break-word; margin-top: 4px; }
-.fe-ledger-val.is-none { font-family: var(--sans); font-size: 16px; font-weight: 400; color: var(--ink-2); }
+.fe-ledger-val.is-none { font-family: var(--sans); font-size: 16px; font-weight: 400; color: var(--muted); }
 .fe-op-lg { font-family: var(--mono); font-size: 32px; line-height: 32px; font-weight: 500; }
 .fe-reason { font-size: 14px; line-height: 22px; color: var(--ink); margin: 12px 0 0; }
 [data-testid="stMarkdownContainer"] p.fe-quote {
@@ -219,11 +239,11 @@ button[aria-checked="false"]:hover { border-color: var(--ink); background: var(-
 }
 .fe-kv { display: grid; grid-template-columns: 112px 1fr; gap: 8px 16px; align-items: start; margin: 0; }
 .fe-kv--3 { grid-template-columns: 112px 96px 1fr; }
-.fe-kv dt { margin: 0; font-size: 13px; line-height: 24px; color: var(--ink-2); font-weight: 500; }
+.fe-kv dt { margin: 0; font-size: 13px; line-height: 24px; color: var(--muted); font-weight: 500; }
 .fe-kv dd { margin: 0; font-size: 14px; line-height: 24px; }
-.fe-empty-row { padding: 24px 16px; font-size: 14px; color: var(--ink-2); }
+.fe-empty-row { padding: 24px 16px; font-size: 14px; color: var(--muted); }
 .fe-kv > div { font-size: 14px; line-height: 24px; }
-.fe-kv .k { font-size: 13px; color: var(--ink-2); font-weight: 500; }
+.fe-kv .k { font-size: 13px; color: var(--muted); font-weight: 500; }
 
 /* ---------- Banners and empty states ---------- */
 .fe-banner { background: var(--surface); border: 1.5px dashed #9AA3AF; border-radius: var(--r-box); padding: 12px 16px; margin: 0 0 16px; display: flex; gap: 12px; align-items: center; font-size: 14px; line-height: 22px; }
@@ -275,6 +295,6 @@ button[aria-checked="false"]:hover { border-color: var(--ink); background: var(-
   .st-key-table [data-testid="stColumn"]:nth-child(2) { flex: 1 1 40% !important; width: auto !important; order: 3; }
   .st-key-table [data-testid="stColumn"]:nth-child(3) { flex: 0 0 20% !important; width: 20% !important; order: 4; }
   .st-key-table [data-testid="stColumn"]:nth-child(4) { flex: 1 1 40% !important; width: auto !important; order: 5; }
-  .st-key-table [data-testid="stColumn"]:nth-child(2) .fe-val::before { content: "Submitted"; display: block; font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--ink-2); }
-  .st-key-table [data-testid="stColumn"]:nth-child(4) .fe-val::before { content: "Extracted"; display: block; font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--ink-2); }
+  .st-key-table [data-testid="stColumn"]:nth-child(2) .fe-val::before { content: "Submitted"; display: block; font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--muted); }
+  .st-key-table [data-testid="stColumn"]:nth-child(4) .fe-val::before { content: "Extracted"; display: block; font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--muted); } 
 }

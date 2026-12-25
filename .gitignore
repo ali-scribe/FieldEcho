@@ -50,6 +50,8 @@ ms-playwright/
 # Logs and temporary files
 # ---------------------------------------------------------------
 *.log
+logs/
+log/
 *.tmp
 *.bak
 *~
@@ -67,10 +69,29 @@ $RECYCLE.BIN/
 # Editors and assistants (local configuration)
 # ---------------------------------------------------------------
 .vscode/
+.mcp.json
+.copilot/
 .idea/
 .kiro/
 *.swp
 *.swo
+
+# ---------------------------------------------------------------
+# Node / frontend build artifacts
+# ---------------------------------------------------------------
+node_modules/
+frontend/dist/
+frontend/node_modules/
+
+# ---------------------------------------------------------------
+# Private or generated data
+# ---------------------------------------------------------------
+interviews/
+recordings/
+private/
+*.mkv
+*.aac
+*.mp4
 
 # ---------------------------------------------------------------
 # Uploaded audio (may contain personal data)
