@@ -41,17 +41,18 @@ from comparison_engine import ComparisonResult, ComparisonStatus, compare_all
 from echo_extractor import ExtractionStatus, SurveyField, run_echo_extractor
 from evidence_verifier import VerificationStatus, VerifiedItem, run_evidence_verifier
 from dnotifier_client import ClientInfo, get_client
+from audit_service import (
+    DEMO_FIELDS,
+    AuditStageError,
+    execute_audit,
+    load_demo_results,
+    validate_fields,
+)
 
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
 AUDIO_TYPES = ["mp3", "wav", "m4a", "ogg", "flac", "webm"]
-
-DEMO_FIELDS = [
-    {"field_id": "age", "question": "How old are you?", "answer_type": "integer", "submitted": "53"},
-    {"field_id": "household_size", "question": "How many people live in your household?", "answer_type": "integer", "submitted": "6"},
-    {"field_id": "district", "question": "Which district do you live in?", "answer_type": "text", "submitted": "Sector 4"},
-]
 
 # Display order is also review priority: what needs attention first.
 STATUS_ORDER = [
@@ -175,37 +176,7 @@ def _init_state() -> None:
 # Demo data (synthetic, clearly labelled in the UI)
 # ---------------------------------------------------------------------------
 def _load_demo_results() -> list[ComparisonResult]:
-    verified = [
-        VerifiedItem(
-            field_id="age",
-            extraction_status=ExtractionStatus.EXTRACTED,
-            candidate_answer="35",
-            evidence_quote="I am thirty-five years old.",
-            verification_status=VerificationStatus.SUPPORTED,
-            verification_note="Quote confirmed in audio; respondent is the speaker.",
-            extraction_explanation="Respondent explicitly stated their age.",
-        ),
-        VerifiedItem(
-            field_id="household_size",
-            extraction_status=ExtractionStatus.EXTRACTED,
-            candidate_answer="6",
-            evidence_quote="There are six of us living here.",
-            verification_status=VerificationStatus.SUPPORTED,
-            verification_note="Quote confirmed; count matches candidate answer.",
-            extraction_explanation="Respondent gave an explicit household count.",
-        ),
-        VerifiedItem(
-            field_id="district",
-            extraction_status=ExtractionStatus.UNCERTAIN,
-            candidate_answer=None,
-            evidence_quote=None,
-            verification_status=VerificationStatus.UNCERTAIN,
-            verification_note="Respondent was vague and did not name a district.",
-            extraction_explanation="No clear district mentioned.",
-        ),
-    ]
-    submitted = {d["field_id"]: d["submitted"] for d in DEMO_FIELDS}
-    return compare_all(verified, submitted)
+    return load_demo_results()
 
 
 # ---------------------------------------------------------------------------
@@ -325,23 +296,11 @@ def _collect_fields() -> tuple[list[SurveyField], dict[str, str], dict[str, str]
         "Only field IDs, questions and answer types are sent to the AI.</p>"
     )
 
-    fields: list[SurveyField] = []
-    submitted: dict[str, str] = {}
-    questions: dict[str, str] = {}
-    for f in raw_fields:
-        fid = (f.get("field_id") or "").strip()
-        if not fid:
-            continue
-        fields.append(
-            SurveyField(
-                field_id=fid,
-                question=(f.get("question") or "").strip(),
-                answer_type=(f.get("answer_type") or "text").strip(),
-            )
-        )
-        submitted[fid] = (f.get("submitted") or "").strip()
-        questions[fid] = (f.get("question") or "").strip()
-    return fields, submitted, questions
+    validated = validate_fields(raw_fields)
+    if validated.errors:
+        for error in validated.errors:
+            st.error(error)
+    return validated.ai_fields, validated.submitted_answers, validated.questions
 
 
 def _render_recording() -> None:
@@ -464,51 +423,32 @@ def audit_page() -> None:
                 st.error("DNotifier client not found in this session. Reconnect from the sidebar.")
                 st.stop()
 
-            # Stage 1: EchoExtractor (receives audio and questions only)
-            with st.status("EchoExtractor: extracting answers from the audio", expanded=True) as s1:
+            with st.status("Running audit: extracting and verifying evidence", expanded=True) as status:
                 try:
-                    extracted_items, extractor_meta = _run(
-                        run_echo_extractor(
+                    audit_result = _run(
+                        execute_audit(
                             notifier=notifier,
                             user_id=client_info.user_id,
                             audio_bytes=audio_bytes,
                             audio_filename=audio_filename,
-                            fields=fields,
-                            session_id=session_id + "-extract",
+                            ai_fields=fields,
+                            submitted_answers=submitted_answers,
+                            session_id=session_id,
                         )
                     )
-                    st.session_state.extractor_meta = extractor_meta
-                    s1.update(label="EchoExtractor complete", state="complete")
-                except Exception as exc:
-                    s1.update(label="EchoExtractor failed", state="error")
-                    st.session_state.run_error = f"EchoExtractor error: {exc}"
+                    status.update(label="Audit complete", state="complete")
+                except AuditStageError as exc:
+                    status.update(
+                        label=f"{exc.stage.replace('_', ' ').title()} failed",
+                        state="error",
+                    )
+                    st.session_state.run_error = f"{exc.stage.replace('_', ' ').title()} error: {exc.message}"
                     st.error(st.session_state.run_error)
                     st.stop()
 
-            # Stage 2: EvidenceVerifier (receives audio and extracted quotes only)
-            with st.status("EvidenceVerifier: checking the evidence", expanded=True) as s2:
-                try:
-                    verified_items, verifier_meta = _run(
-                        run_evidence_verifier(
-                            notifier=notifier,
-                            user_id=client_info.user_id,
-                            audio_bytes=audio_bytes,
-                            audio_filename=audio_filename,
-                            extracted_items=extracted_items,
-                            session_id=session_id + "-verify",
-                        )
-                    )
-                    st.session_state.verifier_meta = verifier_meta
-                    s2.update(label="EvidenceVerifier complete", state="complete")
-                except Exception as exc:
-                    s2.update(label="EvidenceVerifier failed", state="error")
-                    st.session_state.run_error = f"EvidenceVerifier error: {exc}"
-                    st.error(st.session_state.run_error)
-                    st.stop()
-
-            # Stage 3: comparison (pure Python). Submitted answers enter the pipeline here only.
-            results = compare_all(verified_items, submitted_answers)
-            st.session_state.audit_results = results
+            st.session_state.extractor_meta = audit_result.extractor_meta
+            st.session_state.verifier_meta = audit_result.verifier_meta
+            st.session_state.audit_results = audit_result.findings
             st.session_state.audit_questions = questions
             st.session_state.selected_field = None
             st.session_state.notice = f"Audit complete: {len(results)} fields compared."
